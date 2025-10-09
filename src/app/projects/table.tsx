@@ -37,6 +37,7 @@ import {
 import { Skeleton } from '@/components/ui/skeleton';
 
 import { apiRequest } from '@/lib/api/client';
+import Link from 'next/link';
 
 export type Project = {
    id: string;
@@ -202,9 +203,11 @@ export function Table_() {
          <div className='w-full'>
             <div className='flex items-center justify-end py-4'>
                <div className='flex gap-3'>
-                  <Button>
-                     <Plus /> Add
-                  </Button>
+                  <Link href={'projects/create'}>
+                     <Button>
+                        <Plus /> Add
+                     </Button>
+                  </Link>
                </div>
             </div>
             <div className='overflow-hidden rounded-md border'>
