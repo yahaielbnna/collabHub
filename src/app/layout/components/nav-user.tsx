@@ -38,7 +38,6 @@ export function NavUser() {
    useEffect(() => {
       async function fetchUser() {
          const data = await getUserData();
-         console.log(data);
 
          setUser(data);
       }

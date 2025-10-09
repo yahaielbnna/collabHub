@@ -6,12 +6,15 @@ import {
   BookOpen,
   Bot,
   Command,
+  FolderOpenDot,
   Frame,
   GalleryVerticalEnd,
+  GitBranch,
   Map,
   PieChart,
   Settings2,
   SquareTerminal,
+  UsersRound,
 } from "lucide-react";
 
 import { NavMain } from "./nav-main";
@@ -27,38 +30,32 @@ import {
 } from "@/components/ui/sidebar";
 
 const data = {
-  user: {
-    name: "shadcn",
-    email: "m@example.com",
-    avatar: "/avatars/shadcn.jpg",
-  },
-  navMain: [
-    {
-      title: "dashboard",
-      url: "/dashboard",
-      icon: SquareTerminal,
-      isActive: true,
-    },
-    {
-      title: "projects",
-      url: "/projects",
-      icon: SquareTerminal,
-      isActive: true,
-    },
-    {
-      title: "tasks",
-      url: "/tasks",
-      icon: SquareTerminal,
-      isActive: true,
-    },
-    {
-      title: "users",
-      url: "/users",
-      icon: SquareTerminal,
-      isActive: true,
-    },
-  ],
-  
+   navMain: [
+      {
+         title: 'dashboard',
+         url: '/dashboard',
+         icon: SquareTerminal,
+         isActive: true,
+      },
+      {
+         title: 'projects',
+         url: '/projects',
+         icon: FolderOpenDot,
+         isActive: true,
+      },
+      {
+         title: 'tasks',
+         url: '/tasks',
+         icon: GitBranch,
+         isActive: true,
+      },
+      {
+         title: 'users',
+         url: '/users',
+         icon: UsersRound,
+         isActive: true,
+      },
+   ],
 };
 
 export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
@@ -72,7 +69,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
         <NavProjects/>
       </SidebarContent>
       <SidebarFooter>
-        <NavUser user={data.user} />
+        <NavUser/>
       </SidebarFooter>
       <SidebarRail />
     </Sidebar>
