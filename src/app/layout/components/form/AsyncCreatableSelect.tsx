@@ -28,19 +28,28 @@ import {
 import { Checkbox } from '@/components/ui/checkbox';
 import { Plus, Loader2Icon } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { Textarea } from '@/components/ui/textarea';
 
 type Option = {
    id: string;
    name: string;
 };
 
-export function AsyncCreatableSelect({ endpoint }: { endpoint: string }) {
+export function AsyncCreatableSelect({
+   endpoint,
+   value,
+   onChange,
+}: {
+   endpoint: string;
+   value: string[];
+   onChange: (value: string[]) => void;
+}) {
    const [options, setOptions] = useState<Option[]>([]);
-   const [selectedIds, setSelectedIds] = useState<string[]>([]);
    const [loading, setLoading] = useState(true);
 
    const [isDialogOpen, setIsDialogOpen] = useState(false);
    const [newName, setNewName] = useState('');
+   const [describe, setDescribe] = useState('');
    const [saving, setSaving] = useState(false);
    const [error, setError] = useState('');
 
@@ -49,7 +58,6 @@ export function AsyncCreatableSelect({ endpoint }: { endpoint: string }) {
          try {
             setLoading(true);
             const data = await apiRequest(endpoint);
-            // Make sure all IDs are strings
             const normalized = data.map((opt: Option) => ({
                ...opt,
                id: String(opt.id),
@@ -73,7 +81,7 @@ export function AsyncCreatableSelect({ endpoint }: { endpoint: string }) {
       try {
          const newItem = await apiRequest(endpoint, {
             method: 'POST',
-            body: JSON.stringify({ name: newName }),
+            body: JSON.stringify({ name: newName, describe: describe }),
          });
 
          if (newItem.status === 207) {
@@ -85,8 +93,9 @@ export function AsyncCreatableSelect({ endpoint }: { endpoint: string }) {
             };
 
             setOptions((prev) => [...prev, newOption]);
-            setSelectedIds((prev) => [...prev, newOption.id]);
+            onChange([...value, newOption.id]);
             setNewName('');
+            setDescribe('');
             setIsDialogOpen(false);
          }
       } catch (err) {
@@ -97,9 +106,13 @@ export function AsyncCreatableSelect({ endpoint }: { endpoint: string }) {
    }
 
    const toggleSelection = (id: string) => {
-      setSelectedIds((prev) =>
-         prev.includes(id) ? prev.filter((i) => i !== id) : [...prev, id]
-      );
+      if (!value) return;
+
+      const newSelection = value.includes(id)
+         ? value.filter((i) => i !== id)
+         : [...value, id];
+
+      onChange(newSelection);
    };
 
    if (loading) {
@@ -116,12 +129,12 @@ export function AsyncCreatableSelect({ endpoint }: { endpoint: string }) {
                      role='combobox'
                      className={cn(
                         'w-full justify-between h-10',
-                        selectedIds.length === 0 && 'text-muted-foreground'
+                        value.length === 0 && 'text-muted-foreground'
                      )}
                   >
-                     {selectedIds.length > 0
+                     {value.length > 0
                         ? options
-                             .filter((opt) => selectedIds.includes(opt.id))
+                             .filter((opt) => value.includes(opt.id))
                              .map((opt) => opt.name)
                              .join(', ')
                         : 'Select options'}
@@ -135,7 +148,7 @@ export function AsyncCreatableSelect({ endpoint }: { endpoint: string }) {
                >
                   <Command>
                      <CommandEmpty>No items found.</CommandEmpty>
-                     <CommandGroup>
+                     <CommandGroup className='overflow-y-auto'>
                         {options.map((opt) => {
                            const id = String(opt.id);
                            return (
@@ -150,7 +163,7 @@ export function AsyncCreatableSelect({ endpoint }: { endpoint: string }) {
                                     }}
                                  >
                                     <Checkbox
-                                       checked={selectedIds.includes(id)}
+                                       checked={value.includes(id)}
                                        onCheckedChange={() =>
                                           toggleSelection(id)
                                        }
@@ -193,6 +206,15 @@ export function AsyncCreatableSelect({ endpoint }: { endpoint: string }) {
                            placeholder='Enter name'
                            value={newName}
                            onChange={(e) => setNewName(e.target.value)}
+                        />
+                     </div>
+                     <div className='grid gap-2'>
+                        <Label htmlFor='newName'>Description</Label>
+                        <Textarea
+                           id='describe'
+                           placeholder='Enter Description'
+                           value={describe}
+                           onChange={(e) => setDescribe(e.target.value)}
                         />
                      </div>
                      {error && <p className='text-red-500 text-sm'>{error}</p>}

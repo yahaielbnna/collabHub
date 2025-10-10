@@ -11,6 +11,8 @@ export async function apiRequest(endpoint: string, options: RequestInit = {}) {
     headers,
   });
 
+  
+
   if (response.status === 401) {
     if (typeof window !== "undefined") {
       document.cookie =

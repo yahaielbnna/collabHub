@@ -1,9 +1,6 @@
 'use client';
 
-import { useState } from 'react';
-
-import { format } from 'date-fns';
-
+import { format, parse } from 'date-fns';
 import { Calendar } from '@/components/ui/calendar';
 import {
    Popover,
@@ -11,29 +8,49 @@ import {
    PopoverTrigger,
 } from '@/components/ui/popover';
 import { Button } from '@/components/ui/button';
-
 import { CalendarIcon } from 'lucide-react';
+import { cn } from '@/lib/utils';
 
-export function DatePicker() {
-   const [date, setDate] = useState<Date | undefined>();
+interface Props {
+   value: string;
+   onChange: (value: string) => void;
+   className?: string;
+}
+
+export function DatePicker({ value, onChange, className }: Props) {
+   const parsedDate = value ? parse(value, 'd/M/y', new Date()) : undefined;
+
+   const handleSelect = (selectedDate?: Date) => {
+      if (selectedDate) {
+         const formatted = format(selectedDate, 'd/M/y');
+         onChange(formatted);
+      }
+   };
+
    return (
       <Popover>
          <PopoverTrigger asChild>
             <Button
-               variant={'outline'}
-               className={`w-full justify-start text-left font-normal ${
-                  !date ? 'text-muted-foreground' : ''
-               }`}
+               variant='outline'
+               className={cn(
+                  'w-full justify-start text-left font-normal border',
+                  !parsedDate && 'text-muted-foreground',
+                  className // apply error styles directly to the Button here
+               )}
             >
                <CalendarIcon className='mr-2 h-4 w-4' />
-               {date ? format(date, 'd/M/Y') : <span>Select a date</span>}
+               {parsedDate ? (
+                  format(parsedDate, 'd/M/y')
+               ) : (
+                  <span>Select a date</span>
+               )}
             </Button>
          </PopoverTrigger>
          <PopoverContent className='w-auto p-0'>
             <Calendar
                mode='single'
-               selected={date}
-               onSelect={setDate}
+               selected={parsedDate}
+               onSelect={handleSelect}
                initialFocus
             />
          </PopoverContent>
